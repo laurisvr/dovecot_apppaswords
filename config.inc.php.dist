@@ -1,0 +1,72 @@
+<?php
+/**
+ * Dovecot App Passwords Plugin Configuration
+ *
+ * Copy this file to config.inc.php and adjust settings.
+ */
+
+// ============================================================================
+// DATABASE CONNECTION
+// ============================================================================
+
+// Database DSN for app passwords storage
+// Leave empty to use Roundcube's default database connection
+// Example: 'mysql://user:password@localhost/maildb'
+$config['dovecot_apppasswords_db_dsn'] = '';
+
+// ============================================================================
+// SQL QUERIES
+// ============================================================================
+
+// Available macros for SQL queries:
+//   %u - full username (e.g., user@example.com)
+//   %l - local part of username (e.g., user)
+//   %d - domain part of username (e.g., example.com)
+//   %a - application name
+//   %p - plain text password (use with caution!)
+//   %D - password hashed with doveadm pw - uses dovecot_apppasswords_dovecotpw_method
+//   %n - password hashed with configurable algorithm - uses dovecot_apppasswords_hash_algorithm
+
+// Query to list existing app passwords
+// Must return columns: application (or name), created (optional)
+$config['dovecot_apppasswords_select_query'] = 'SELECT application, created FROM app_passwords WHERE username = %l AND domain = %d';
+
+// Query to insert a new app password
+$config['dovecot_apppasswords_insert_query'] = 'INSERT INTO app_passwords (username, domain, application, password, created) VALUES (%l, %d, %a, %D, NOW())';
+
+// Query to delete an app password
+$config['dovecot_apppasswords_delete_query'] = 'DELETE FROM app_passwords WHERE username = %l AND domain = %d AND application = %a';
+
+// ============================================================================
+// PASSWORD HASHING - Dovecot method (for %D macro)
+// ============================================================================
+
+// Path to doveadm command
+$config['dovecot_apppasswords_dovecotpw'] = '/usr/bin/doveadm pw';
+
+// Dovecot password scheme (run 'doveadm pw -l' for list)
+// Common options: SSHA512, SSHA256, SSHA, BLF-CRYPT, SHA512-CRYPT
+$config['dovecot_apppasswords_dovecotpw_method'] = 'SSHA512';
+
+// Include scheme prefix in hash (e.g., {SSHA512}xxxxx)
+$config['dovecot_apppasswords_dovecotpw_with_method'] = true;
+
+// ============================================================================
+// PASSWORD HASHING - Generic hash (for %n macro)
+// ============================================================================
+
+// Hash algorithm (any algorithm supported by PHP's hash())
+$config['dovecot_apppasswords_hash_algorithm'] = 'sha512';
+
+// Output hash as base64 instead of hex
+$config['dovecot_apppasswords_hash_base64'] = false;
+
+// ============================================================================
+// OTHER OPTIONS
+// ============================================================================
+
+// Convert domain to ASCII (Punycode) for IDN domains
+$config['dovecot_apppasswords_idn_ascii'] = false;
+
+// Generated password length
+$config['dovecot_apppasswords_password_length'] = 16;
